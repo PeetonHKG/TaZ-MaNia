@@ -50,7 +50,7 @@ TRIPTYQUE = ["Interesse", "A_la_poubelle", "Plus_tard"]
 # Etape agent (activity) : une tornade = une session de recherche
 # ------------------------------------------------------------
 
-@workflow.activity
+@workflows.activity(start_to_close_timeout=timedelta(hours=12))
 async def run_tornade(tornade: str, library_id: str) -> dict:
     """Lance une recherche approfondie (tornade) et renvoie un rapport structure.
 
@@ -142,10 +142,9 @@ class TornadeAsieMoyenOrient:
 class TazManiaRapportQuotidien:
     @workflow.entrypoint
     async def run(self) -> dict:
-        hk, asie = await workflows.gather(
-            run_tornade("Hong Kong", LIBRARY_HONGKONG),
-            run_tornade("Asie et Moyen-Orient", LIBRARY_ASIE_MO),
-        )
+        # Appels sequentiels : deterministe et sûr pour le moteur de workflows.
+        hk = await run_tornade("Hong Kong", LIBRARY_HONGKONG)
+        asie = await run_tornade("Asie et Moyen-Orient", LIBRARY_ASIE_MO)
         return {
             "rapport_hong_kong": hk,
             "rapport_asie_moyen_orient": asie,
