@@ -118,6 +118,8 @@ async def run_tornade(tornade: str, library_id: str) -> dict:
         "chacune avec : cible, secteur, pays, signal detecte (avec date), sources (URL), "
         "canal de contact recommande, email_trouve (adresse pro explicite si trouvee, sinon null), "
         "linkedin_trouve (URL du profil LinkedIn du decideur si trouve, sinon null), "
+        "site_web (URL du site officiel de la marque/agence, sinon null), "
+        "instagram (URL du compte Instagram pro, sinon null), "
         "score de pertinence, et la categorie proposee "
         "du triptyque (Interesse / A_la_poubelle / Plus_tard)."
     )
