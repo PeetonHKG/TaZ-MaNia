@@ -1,5 +1,5 @@
 # ============================================================
-# Taz-Mania : worker de workflows pour le depot github.com/PeetonHKG/TaZ-MaNia
+# Taz-Mania : worker de workflows pour le depot github.com/PeetonHKGPoint
 # Projet MLS Agency : prospection autonome photographie de luxe
 # Doc de reference :
 # - Workflows SDK : https://docs.mistral.ai/studio-api/workflows/building-workflows/workflows
@@ -8,7 +8,7 @@
 # - Connecteurs + approbations : https://docs.mistral.ai/studio/agents/learn/connectors-and-mcp
 # ============================================================
 #
-# Arborescence prevue dans le depot :
+# Arborescence prevue dans le depot PeetonHKGPoint :
 #   pyproject.toml          (dependances : mistralai, mistralai-workflows)
 #   .env.example            (MISTRAL_API_KEY=...  -> ne JAMAIS committer .env)
 #   apps/worker/main.py     (ce fichier)
@@ -20,6 +20,7 @@
 #   asie-mo  : 01a23a86-9eea-758e-9b84-5cbf02ca60f0
 # ============================================================
 
+import asyncio
 from datetime import timedelta
 
 import mistralai.workflows as workflows
@@ -151,3 +152,19 @@ class TazManiaRapportQuotidien:
             "triptyque_decision": TRIPTYQUE,
             "rappel": "Aucune action d'envoi sans validation explicite de Martin.",
         }
+
+
+# ------------------------------------------------------------
+# Point d'entree du worker : enregistre les workflows et poll les taches
+# (pattern officiel : https://docs.mistral.ai/studio/workflows/getting-started/core_concepts/workers)
+# MISTRAL_API_KEY et DEPLOYMENT_NAME sont fournis par l'environnement du deploiement.
+# ------------------------------------------------------------
+
+async def main() -> None:
+    await workflows.run_worker(
+        [TornadeHongKong, TornadeAsieMoyenOrient, TazManiaRapportQuotidien]
+    )
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
