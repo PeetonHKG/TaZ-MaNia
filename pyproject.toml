@@ -1,0 +1,9 @@
+[project]
+name = "tazmania"
+version = "0.1.0"
+description = "Taz-Mania : moteur autonome de prospection pour MLS Agency"
+requires-python = ">=3.12"
+dependencies = [
+    "mistralai>=3.0",
+    "mistralai-workflows",
+]
