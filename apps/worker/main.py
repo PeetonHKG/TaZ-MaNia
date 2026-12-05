@@ -103,6 +103,9 @@ async def run_tornade(tornade: str, library_id: str) -> dict:
         "(Propaganda Studio, Telescope Studios, Sielu Studio, CXA), creatives/marketing "
         "(Saint-Tran, The Secret Little Agency, Treacle HK, Digital Business Lab HK, "
         "W+K Tokyo, Utsubo).\n"
+        "- Maroquinerie de luxe independante (ex : brands auteur en cuir, bespoke).\n"
+        "- Epicerie fine et boissons de luxe (ex : Saicho, thes de luxe japonais, "
+        " maisons de the/ceremonie, boissons premium artisanales).\n"
         "SIGNAUX AUTORISES : datedans les 90 derniers jours (ouverture boutique/showroom, "
         "lancement collection ou edition limitee, recrutement directeur artistique, vernissage, "
         "presence TEFAF/Christie's/autre salon, collaboration artiste, prix ou distinction).\n"
@@ -113,7 +116,9 @@ async def run_tornade(tornade: str, library_id: str) -> dict:
         "budget marketing visible 20%, contactabilite 20%. Seuil minimum 60. Tri decroissant.\n"
         "\n\nFORMAT DU RAPPORT : JSON structure avec EXACTEMENT " + str(NB_REPONSES) + " propositions, "
         "chacune avec : cible, secteur, pays, signal detecte (avec date), sources (URL), "
-        "canal de contact recommande, score de pertinence, et la categorie proposee "
+        "canal de contact recommande, email_trouve (adresse pro explicite si trouvee, sinon null), "
+        "linkedin_trouve (URL du profil LinkedIn du decideur si trouve, sinon null), "
+        "score de pertinence, et la categorie proposee "
         "du triptyque (Interesse / A_la_poubelle / Plus_tard)."
     )
 
