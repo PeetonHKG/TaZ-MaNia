@@ -36,6 +36,10 @@ TEMPERATURE = 0.15  # bas, pour des rapports constants (doc : 0.15-0.2 recommand
 LIBRARY_REGLES = "01a23a86-a015-7781-a648-48f567f3ca6b"
 LIBRARY_HONGKONG = "01a23a86-9ee3-7312-a0cf-8e234e617f4f"
 LIBRARY_ASIE_MO = "01a23a86-9eea-758e-9b84-5cbf02ca60f0"
+LIBRARY_FRANCE = "01a24449-c80a-7531-8dcb-e3cb2efc0400"
+
+# Nombre de propositions exigees par tornade
+NB_REPONSES = 20
 
 # Connecteur Gmail de la boite dediee mateo@mls-agency.com.
 # Regle absolue : envoi, reponse et suppression soumis a approbation humaine.
@@ -73,8 +77,10 @@ async def run_tornade(tornade: str, library_id: str) -> dict:
         "profils, exclusions geopolitiques, ton de marque). "
         "Le temps de recherche n'est pas limite : vise la qualite, cite tes sources. "
         "Ne JAMAIS envoyer de courriel toi-meme : redige uniquement des brouillons. "
-        "Produis un rapport JSON structure : liste de propositions, chacune avec "
-        "cible, secteur, pays, signal detecte, sources (URL), et score de pertinence."
+        "Produis un rapport JSON structure avec EXACTEMENT " + str(NB_REPONSES) + " propositions, "
+        "chacune avec : cible, secteur, pays, signal detecte, sources (URL), "
+        "canal de contact recommande, score de pertinence, et la categorie proposee "
+        "du triptyque (Interesse / A_la_poubelle / Plus_tard)."
     )
 
     response = client.beta.conversations.start(
@@ -132,7 +138,22 @@ class TornadeAsieMoyenOrient:
 
 
 # ------------------------------------------------------------
-# Workflow parent : lance les deux tornades et agrege les rapports
+# Workflow 3 : tornade France
+# ------------------------------------------------------------
+
+@workflow.define(
+    name="tornade-france",
+    execution_timeout=timedelta(hours=12),
+)
+class TornadeFrance:
+    @workflow.entrypoint
+    async def run(self) -> dict:
+        rapport = await run_tornade("France", LIBRARY_FRANCE)
+        return {"tornade": "France", "propositions": rapport}
+
+
+# ------------------------------------------------------------
+# Workflow parent : lance les trois tornades et agrege les rapports
 # ------------------------------------------------------------
 
 @workflow.define(
@@ -145,9 +166,11 @@ class TazManiaRapportQuotidien:
         # Appels sequentiels : deterministe et sûr pour le moteur de workflows.
         hk = await run_tornade("Hong Kong", LIBRARY_HONGKONG)
         asie = await run_tornade("Asie et Moyen-Orient", LIBRARY_ASIE_MO)
+        france = await run_tornade("France", LIBRARY_FRANCE)
         return {
             "rapport_hong_kong": hk,
             "rapport_asie_moyen_orient": asie,
+            "rapport_france": france,
             "triptyque_decision": TRIPTYQUE,
             "rappel": "Aucune action d'envoi sans validation explicite de Martin.",
         }
@@ -161,7 +184,7 @@ class TazManiaRapportQuotidien:
 
 async def main() -> None:
     await workflows.run_worker(
-        [TornadeHongKong, TornadeAsieMoyenOrient, TazManiaRapportQuotidien]
+        [TornadeHongKong, TornadeAsieMoyenOrient, TornadeFrance, TazManiaRapportQuotidien]
     )
 
 
