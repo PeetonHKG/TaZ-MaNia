@@ -60,7 +60,7 @@ async def run_tornade(tornade: str, library_id: str) -> dict:
     - le connecteur gmail en LECTURE seule + brouillons (create_draft),
       car send_email / send_draft / delete_message exigent requires_confirmation.
     """
-    from mistralai import Mistral
+    from mistralai.client import Mistral
 
     client = Mistral()  # lit MISTRAL_API_KEY dans l'environnement
 
